@@ -1,0 +1,32 @@
+{
+  "name": "@junext/playground",
+  "version": "0.1.0",
+  "description": "Local Nuxt playground for developing and validating Junext Platform packages.",
+  "author": "Adam Jun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt build && node ./scripts/copy-dev-vars.mjs && wrangler dev --persist-to .wrangler/state",
+    "db:migrate:local": "wrangler d1 migrations apply junext-playground-local --local",
+    "db:seed:local": "wrangler d1 execute junext-playground-local --local --file=./scripts/seed-local.sql",
+    "typecheck": "nuxt typecheck",
+    "test:integration": "vitest run --config vitest.config.ts",
+    "postinstall": "nuxt prepare",
+    "cf-typegen": "wrangler types --config .output/server/wrangler.json .nuxt/worker-configuration.d.ts"
+  },
+  "dependencies": {
+    "@junext/engine": "workspace:*",
+    "nuxt": "4.7.1",
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@nuxt/test-utils": "4.5.0",
+    "typescript": "6.0.3",
+    "vue-tsc": "3.3.13",
+    "wrangler": "4.177.0"
+  }
+}

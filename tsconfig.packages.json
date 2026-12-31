@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/contracts/tsconfig.build.json" },
+    { "path": "packages/api/tsconfig.build.json" },
+    { "path": "packages/auth/tsconfig.build.json" },
+    { "path": "packages/cms/tsconfig.build.json" },
+    { "path": "packages/database/tsconfig.build.json" },
+    { "path": "packages/gateway/tsconfig.build.json" },
+    { "path": "adapters/cms-d1/tsconfig.build.json" }
+  ]
+}

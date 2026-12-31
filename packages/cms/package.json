@@ -1,0 +1,36 @@
+{
+  "name": "@junext/cms",
+  "version": "0.1.0",
+  "description": "CMS domain models and use cases for Junext applications.",
+  "author": "Adam Jun",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -b tsconfig.build.json --pretty false"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junext/platform.git",
+    "directory": "packages/cms"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

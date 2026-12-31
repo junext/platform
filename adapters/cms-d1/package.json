@@ -1,0 +1,41 @@
+{
+  "name": "@junext/cms-d1",
+  "version": "0.1.0",
+  "description": "Drizzle D1 adapter for Junext CMS repository ports.",
+  "author": "Adam Jun",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -b tsconfig.build.json --pretty false"
+  },
+  "dependencies": {
+    "@junext/cms": "workspace:*",
+    "@junext/database": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junext/platform.git",
+    "directory": "adapters/cms-d1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}
