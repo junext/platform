@@ -20,12 +20,14 @@ jobs:
           run_install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - name: Pack public workspaces with root legal files
+      - name: Create Changesets publish plan and pack public workspaces
         run: pnpm release:pack
       - uses: actions/upload-artifact@v7
         with:
           name: junext-public-packages
-          path: .release-pack/*.tgz
+          path: |
+            .release-pack/publish-plan.json
+            .release-pack/packages/*.tgz
           if-no-files-found: error
           retention-days: 7
 

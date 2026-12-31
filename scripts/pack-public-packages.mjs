@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -50,7 +51,17 @@ function runPnpm(args, cwd, encoding = 'utf8') {
   return run(command, [...(isJavaScriptEntry ? [pnpmExecPath] : []), ...args], cwd, encoding)
 }
 
-function verifyManifest(manifest, packageDirectory) {
+function verifyManifest(manifest, packageDirectory, expectedName, expectedVersion) {
+  if (expectedName && manifest.name !== expectedName) {
+    throw new Error(
+      `${packageDirectory}: packed name ${manifest.name} does not match ${expectedName}`,
+    )
+  }
+  if (expectedVersion && manifest.version !== expectedVersion) {
+    throw new Error(
+      `${packageDirectory}: packed version ${manifest.version} does not match ${expectedVersion}`,
+    )
+  }
   for (const field of [
     'dependencies',
     'devDependencies',
@@ -65,10 +76,10 @@ function verifyManifest(manifest, packageDirectory) {
   }
 }
 
-function verifyDryRun(packageDirectory) {
+function verifyDryRun(packageDirectory, packageManifest) {
   const output = runPnpm(['pack', '--dry-run', '--json'], packageDirectory)
   const result = JSON.parse(output)
-  verifyManifest(result.manifest, packageDirectory)
+  verifyManifest(result.manifest, packageDirectory, packageManifest.name, packageManifest.version)
   const files = result.files?.map(({ path }) => path) ?? []
   for (const legalFile of legalFiles) {
     if (!files.some((path) => path === legalFile || path.endsWith(`/${legalFile}`))) {
@@ -80,9 +91,14 @@ function verifyDryRun(packageDirectory) {
   )
 }
 
-function verifyTarball(archivePath, packageDirectory, legalContents) {
+function verifyTarball(archivePath, packageDirectory, release, legalContents) {
+  if (!existsSync(archivePath)) {
+    throw new Error(`${packageDirectory}: changesets pack did not create ${release.tarball.path}`)
+  }
+
   const manifestOutput = run('tar', ['-xOf', archivePath, 'package/package.json'], root)
-  verifyManifest(JSON.parse(manifestOutput), packageDirectory)
+  verifyManifest(JSON.parse(manifestOutput), packageDirectory, release.name, release.version)
+
   for (let index = 0; index < legalFiles.length; index += 1) {
     const path = `package/${legalFiles[index]}`
     const actual = run('tar', ['-xOf', archivePath, path], root, null)
@@ -90,14 +106,18 @@ function verifyTarball(archivePath, packageDirectory, legalContents) {
       throw new Error(`${packageDirectory}: ${path} differs from the root file`)
     }
   }
+
+  const integrity = `sha256-${createHash('sha256').update(readFileSync(archivePath)).digest('base64')}`
+  if (release.tarball.integrity !== integrity) {
+    throw new Error(`${packageDirectory}: tarball integrity does not match publish-plan.json`)
+  }
+
   console.log(
-    `pnpm pack: ${packageDirectory} manifest has no workspace dependencies; LICENSE and NOTICE match root`,
+    `changesets pack: ${release.name}@${release.version}; LICENSE, NOTICE, and publish-plan integrity verified`,
   )
 }
 
-const legalContents = rootLegalPaths.map((path) => readFileSync(path))
-
-for (const relativeDirectory of packageDirectories) {
+const packageDetails = packageDirectories.map((relativeDirectory) => {
   const packageDirectory = join(root, relativeDirectory)
   const packageManifest = JSON.parse(readFileSync(join(packageDirectory, 'package.json'), 'utf8'))
   if (packageManifest.license !== 'Apache-2.0') {
@@ -111,32 +131,79 @@ for (const relativeDirectory of packageDirectories) {
       throw new Error(`${relativeDirectory}: package.json files must include ${legalFile}`)
     }
   }
-  const stagedPaths = []
-  try {
-    for (let index = 0; index < legalFiles.length; index += 1) {
-      const stagedPath = join(packageDirectory, legalFiles[index])
-      if (existsSync(stagedPath)) {
-        throw new Error(`${stagedPath} already exists; refusing to overwrite it`)
-      }
-      copyFileSync(rootLegalPaths[index], stagedPath)
-      stagedPaths.push(stagedPath)
-    }
+  return { relativeDirectory, packageDirectory, packageManifest }
+})
 
-    if (dryRun) {
-      verifyDryRun(packageDirectory)
-      continue
+const legalContents = rootLegalPaths.map((path) => readFileSync(path))
+const stagedPaths = []
+
+try {
+  if (dryRun) {
+    for (const detail of packageDetails) {
+      try {
+        for (let index = 0; index < legalFiles.length; index += 1) {
+          const stagedPath = join(detail.packageDirectory, legalFiles[index])
+          if (existsSync(stagedPath)) {
+            throw new Error(`${stagedPath} already exists; refusing to overwrite it`)
+          }
+          copyFileSync(rootLegalPaths[index], stagedPath)
+          stagedPaths.push(stagedPath)
+        }
+        verifyDryRun(detail.packageDirectory, detail.packageManifest)
+      } finally {
+        for (const stagedPath of stagedPaths.splice(0)) rmSync(stagedPath, { force: true })
+      }
+    }
+  } else {
+    for (const detail of packageDetails) {
+      for (let index = 0; index < legalFiles.length; index += 1) {
+        const stagedPath = join(detail.packageDirectory, legalFiles[index])
+        if (existsSync(stagedPath)) {
+          throw new Error(`${stagedPath} already exists; refusing to overwrite it`)
+        }
+        copyFileSync(rootLegalPaths[index], stagedPath)
+        stagedPaths.push(stagedPath)
+      }
     }
 
     mkdirSync(destination, { recursive: true })
-    runPnpm(['pack', '--pack-destination', destination], packageDirectory)
+    runPnpm(['exec', 'changeset', 'pack', '--out-dir', destination], root)
 
-    const archiveName = `${packageManifest.name.replace(/^@/, '').replace('/', '-')}-${packageManifest.version}.tgz`
-    const archivePath = join(destination, archiveName)
-    if (!existsSync(archivePath)) {
-      throw new Error(`${relativeDirectory}: pnpm pack did not create ${archiveName}`)
+    const publishPlanPath = join(destination, 'publish-plan.json')
+    if (!existsSync(publishPlanPath)) {
+      throw new Error(`changesets pack did not create ${publishPlanPath}`)
     }
-    verifyTarball(archivePath, relativeDirectory, legalContents)
-  } finally {
-    for (const stagedPath of stagedPaths) rmSync(stagedPath, { force: true })
+    const publishPlan = JSON.parse(readFileSync(publishPlanPath, 'utf8'))
+    if (publishPlan.version !== 1 || !Array.isArray(publishPlan.plan)) {
+      throw new Error(`Invalid changesets publish plan: ${publishPlanPath}`)
+    }
+
+    const packagesByName = new Map(
+      packageDetails.map((detail) => [detail.packageManifest.name, detail]),
+    )
+    const releases = publishPlan.plan.flat().filter((release) => release.kind === 'publish')
+    for (const release of releases) {
+      const detail = packagesByName.get(release.name)
+      if (!detail) throw new Error(`Publish plan contains an unknown package: ${release.name}`)
+      if (release.version !== detail.packageManifest.version) {
+        throw new Error(
+          `${release.name}: publish plan version ${release.version} does not match package.json ${detail.packageManifest.version}`,
+        )
+      }
+      if (!release.tarball?.path || !release.tarball?.integrity) {
+        throw new Error(`${release.name}@${release.version}: publish plan omits tarball metadata`)
+      }
+      verifyTarball(
+        resolve(destination, release.tarball.path),
+        detail.relativeDirectory,
+        release,
+        legalContents,
+      )
+    }
+    console.log(
+      `Created ${publishPlanPath} with ${releases.length} package(s) for Changesets publish.`,
+    )
   }
+} finally {
+  for (const stagedPath of stagedPaths) rmSync(stagedPath, { force: true })
 }
