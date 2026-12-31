@@ -1,0 +1,30 @@
+{
+  "files.exclude": {
+    "**/.git": true,
+    "**/.nuxt": true,
+    "**/.output": true,
+    "**/.release-pack": true,
+    "**/.vscode": true,
+    "**/.wrangler": true,
+    "**/dist": true,
+    "**/node_modules": true,
+    "**/pnpm-lock.yaml": true,
+    "**/tsconfig.build.tsbuildinfo": true,
+    "coverage": true,
+    "private": true
+  },
+  "search.exclude": {
+    "**/.git": true,
+    "**/.nuxt": true,
+    "**/.output": true,
+    "**/.release-pack": true,
+    "**/.vscode": true,
+    "**/.wrangler": true,
+    "**/dist": true,
+    "**/node_modules": true,
+    "**/pnpm-lock.yaml": true,
+    "**/tsconfig.build.tsbuildinfo": true,
+    "coverage": true,
+    "private": true
+  }
+}

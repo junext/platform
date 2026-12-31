@@ -1,0 +1,42 @@
+{
+  "name": "@junext/api",
+  "version": "0.1.0",
+  "description": "Typed API client for Junext Platform contracts.",
+  "author": "Adam Jun",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -b tsconfig.build.json --pretty false"
+  },
+  "dependencies": {
+    "@junext/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "zod": "4.6.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junext/platform.git",
+    "directory": "packages/api"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

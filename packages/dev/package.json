@@ -1,0 +1,27 @@
+{
+  "name": "@junext/dev",
+  "version": "0.1.0",
+  "description": "Development and release-check CLI tools for Junext consumer applications.",
+  "author": "Adam Jun",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "dev-local-links": "./bin/local-links.mjs",
+    "dev-check": "./bin/check.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junext/platform.git",
+    "directory": "packages/dev"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

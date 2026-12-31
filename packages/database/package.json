@@ -1,0 +1,45 @@
+{
+  "name": "@junext/database",
+  "version": "0.1.0",
+  "description": "Drizzle database schema, migrations, and D1 client for Junext applications.",
+  "author": "Adam Jun",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -b tsconfig.build.json --pretty false"
+  },
+  "dependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junext/platform.git",
+    "directory": "packages/database"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

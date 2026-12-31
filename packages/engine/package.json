@@ -1,0 +1,49 @@
+{
+  "name": "@junext/engine",
+  "version": "0.1.0",
+  "description": "Nuxt layer and application composition runtime for Junext applications.",
+  "author": "Adam Jun",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./server/runtime/cms-services": "./server/runtime/cms-services.ts",
+    "./server/runtime/auth-services": "./server/runtime/auth-services.ts"
+  },
+  "files": [
+    "nuxt.config.ts",
+    "app",
+    "server",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "@nuxt/ui": "4.13.3",
+    "@junext/cms-d1": "workspace:*",
+    "@junext/api": "workspace:*",
+    "@junext/contracts": "workspace:*",
+    "@junext/gateway": "workspace:*",
+    "@junext/auth": "workspace:*",
+    "@junext/cms": "workspace:*",
+    "@junext/database": "workspace:*",
+    "tailwindcss": "4.3.5"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "nuxt": "^4.7.1"
+  },
+  "devDependencies": {
+    "vue": "3.5.48",
+    "nuxt": "4.7.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junext/platform.git",
+    "directory": "packages/engine"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
