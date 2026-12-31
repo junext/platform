@@ -40,7 +40,7 @@ This repository contains the implementation of the shared platform. Stages 1 thr
 - `pnpm changeset` — prepares a SemVer changeset for a package change.
 - `pnpm release:version` — applies prepared changesets and updates the pnpm lockfile.
 - `pnpm release:pack:dry-run` — runs `pnpm pack --dry-run` for all nine public packages and checks `LICENSE`, `NOTICE`, and removal of `workspace:` dependencies.
-- `pnpm release:pack` — prepares local tarballs with `pnpm pack`; root legal files are temporarily copied into package directories, verified byte-for-byte, and package manifests are checked for `workspace:` dependencies.
+- `pnpm release:pack` — creates a Changesets publish plan and package tarballs; root legal files are temporarily staged into package directories and each tarball is checked for legal files, workspace dependencies, and plan integrity.
 - `pnpm release:next` — a prepared process for a future snapshot release under the npm `next` dist-tag; it requires npm authentication and changes package versions in the working tree.
 - `@junext/dev` provides `dev-local-links` to switch direct `@junext/*` dependencies to a local platform checkout, and `dev-check` to check the production package manifest and pnpm lockfile.
 - `pnpm release:publish` and `.github/workflows/publish.yml` are ready for a future approved release. npm publication and snapshot releases remain deferred; the first release will be handled separately.
